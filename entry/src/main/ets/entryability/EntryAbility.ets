@@ -1,6 +1,10 @@
 import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { display, window } from '@kit.ArkUI';
+import { systemShare } from '@kit.ShareKit';
+import { fileIo } from '@kit.CoreFileKit';
+import { util } from '@kit.ArkTS';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { ScheduleService } from '../service/ScheduleService';
 
 const DOMAIN = 0x0000;
@@ -12,6 +16,42 @@ export default class EntryAbility extends UIAbility {
     AppStorage.setOrCreate('context', this.context);
     // 初始化排班本地存储（含外观设置应用）
     ScheduleService.getInstance().init(this.context);
+    // 碰一碰/华为分享接收：冷启动路径
+    this.handleShareWant(want);
+  }
+
+  onNewWant(want: Want): void {
+    // 碰一碰/华为分享接收：热启动路径
+    this.handleShareWant(want);
+  }
+
+  // 解析分享数据：把对端传来的数据包文件读出为 JSON 文本，交给页面弹出导入半模态
+  private handleShareWant(want: Want): void {
+    const action = want.action ?? '';
+    if (action !== 'ohos.want.action.sendData' && action !== 'ohos.want.action.viewData') {
+      return;
+    }
+    systemShare.getSharedData(want).then((data: systemShare.SharedData) => {
+      const records = data.getRecords();
+      for (const record of records) {
+        if (!record.uri) {
+          continue;
+        }
+        try {
+          const file = fileIo.openSync(record.uri, fileIo.OpenMode.READ_ONLY);
+          const stat = fileIo.statSync(file.fd);
+          const buf = new ArrayBuffer(stat.size);
+          fileIo.readSync(file.fd, buf);
+          fileIo.closeSync(file);
+          const text = new util.TextDecoder('utf-8').decodeToString(new Uint8Array(buf));
+          AppStorage.setOrCreate('share_import_payload', text);
+        } catch (err) {
+          hilog.error(DOMAIN, 'shareImport', 'read shared payload failed: %{public}s', JSON.stringify(err));
+        }
+      }
+    }).catch((err: BusinessError) => {
+      hilog.error(DOMAIN, 'shareImport', 'getSharedData failed: %{public}s', JSON.stringify(err));
+    });
   }
 
   onDestroy(): void {

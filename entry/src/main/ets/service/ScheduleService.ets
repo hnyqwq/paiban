@@ -478,6 +478,23 @@ export class ScheduleService {
     }
   }
 
+  // 用传入条目按日期覆盖本地排班（备忘/待办随条目整体替换），返回覆盖的天数
+  mergeDays(incoming: DayEntry[]): number {
+    if (this.prefs === null || incoming.length === 0) {
+      return 0;
+    }
+    const map = new Map<string, DayEntry>();
+    for (const d of this.getDays()) {
+      map.set(d.date, d);
+    }
+    for (const d of incoming) {
+      map.set(d.date, d);
+    }
+    const merged = Array.from(map.values()).sort((a: DayEntry, b: DayEntry) => a.date.localeCompare(b.date));
+    this.saveDays(merged);
+    return incoming.length;
+  }
+
   saveDays(days: DayEntry[]): void {
     this.cacheDays = days;
     if (this.prefs === null) {

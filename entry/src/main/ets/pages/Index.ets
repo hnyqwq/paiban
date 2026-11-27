@@ -14,6 +14,7 @@ import {
 } from '@kit.UIDesignKit';
 import { LengthMetrics, SymbolGlyphModifier } from '@kit.ArkUI';
 import { openCardManager } from '../utils/AddCardButton';
+import { ImportSheetView } from '../view/ImportSheet';
 
 @Entry
 @Component
@@ -89,7 +90,8 @@ struct Index {
 
   build() {
     HdsNavigation() {
-      HdsTabs({ controller: this.tabsController }) {
+      Column() {
+        HdsTabs({ controller: this.tabsController }) {
         TabContent() {
           AgendaPage({ scroller: this.scrollerHome })
         }
@@ -119,6 +121,7 @@ struct Index {
       .vertical(false)
       .barOverlap(true)
       .scrollable(false)
+      .layoutWeight(1)
       .barFloatingStyle({
         barBottomMargin: 28,
         systemMaterialEffect: {
@@ -131,6 +134,10 @@ struct Index {
         // 广播当前 Tab：供各页在切回时刷新（如日程页重读提醒列表）
         AppStorage.setOrCreate('currentTab', index);
       })
+
+        // 碰一碰/华为分享接收：导入半模态（无内容时不可见）
+        ImportSheetView()
+      }
     }
     .titleBar({
       content: {
