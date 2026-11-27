@@ -166,7 +166,16 @@ export struct MinePage {
     if (ctx === undefined) {
       return;
     }
-    ctx.openLink('https://agreement-drcn.hispace.dbankcloud.cn/index.html?lang=zh&agreementId=2082051778836223232');
+    ctx.openLink('https://agreement-drcn.hispace.dbankcloud.cn/index.html?lang=zh&agreementId=2092349430081526528');
+  }
+
+  // 打开备案号官网（系统浏览器）
+  openBeian(): void {
+    const ctx = AppStorage.get<common.UIAbilityContext>('context');
+    if (ctx === undefined) {
+      return;
+    }
+    ctx.openLink('https://beian.miit.gov.cn');
   }
 
   // 打开邀请测试页（AppGallery 测试链接）
@@ -652,24 +661,6 @@ export struct MinePage {
         .border({ width: 0.5, color: $r('sys.color.comp_divider') })
         .margin({ top: 12 })
         .onClick(() => this.openJoinTest())
-
-        // 隐私协议
-        Row() {
-          Text($r('app.string.privacy_policy'))
-            .fontSize(15)
-            .fontColor($r('sys.color.brand'))
-          Blank()
-          Text('›')
-            .fontSize(16)
-            .fontColor($r('sys.color.font_tertiary'))
-        }
-        .width('100%')
-        .padding(12)
-        .borderRadius(12)
-        .backgroundColor($r('sys.color.background_primary'))
-        .border({ width: 0.5, color: $r('sys.color.comp_divider') })
-        .margin({ top: 12 })
-        .onClick(() => this.openPrivacy())
   }
 
   build() {
@@ -697,8 +688,24 @@ export struct MinePage {
           this.otherSections()
         }
 
-        Text('')
-          .height(100)
+        // 页面底部：隐私协议与备案号（照搬 video 样式）
+        Column() {
+          Text($r('app.string.privacy_policy'))
+            .fontSize(12)
+            .fontColor(Color.Blue)
+            .onClick(() => this.openPrivacy())
+
+          Text((getContext(this) as common.UIAbilityContext).abilityInfo.bundleName)
+            .fontSize(12)
+
+          Text('蜀ICP备2025142744号-14A')
+            .fontSize(12)
+            .fontColor(Color.Blue)
+            .onClick(() => this.openBeian())
+        }
+        .width('100%')
+        .alignItems(HorizontalAlign.Center)
+        .padding({ left: 10, right: 10, bottom: 20 })
       }
       .width('100%')
       .padding({ left: 12, right: 12, top: 110 })
