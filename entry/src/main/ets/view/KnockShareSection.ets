@@ -87,11 +87,11 @@ export struct KnockShareSection {
       return null;
     }
     try {
-      // 以文本负载传输（≤200KB），接收端直接读 content，不落地文件管理
-      const json = buildPayloadJson();
+      // 以深链传输（照搬 video-ltsc 链接分享模式）：接收端 skills 匹配 paiban:// scheme 直接拉起
+      const link = `paiban://transfer?d=${encodeURIComponent(buildPayloadJson())}`;
       return new systemShare.SharedData({
-        utd: utd.UniformDataType.PLAIN_TEXT,
-        content: json,
+        utd: utd.UniformDataType.HYPERLINK,
+        content: link,
         title: ctx.resourceManager.getStringSync($r('app.string.transfer_card_title')),
         description: ctx.resourceManager.getStringSync($r('app.string.transfer_card_desc'))
       });

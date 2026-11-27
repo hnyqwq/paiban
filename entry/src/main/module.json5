@@ -65,6 +65,9 @@
             ],
             "uris": [
               {
+                "scheme": "paiban"
+              },
+              {
                 "scheme": "file",
                 "utd": "general.text"
               },

@@ -25,8 +25,17 @@ export default class EntryAbility extends UIAbility {
     this.handleShareWant(want);
   }
 
-  // 解析分享数据：把对端传来的数据包文件读出为 JSON 文本，交给页面弹出导入半模态
+  // 解析分享数据：优先解析 paiban://transfer 深链，其次解析 text/文件负载
   private handleShareWant(want: Want): void {
+    // 深链路径：paiban://transfer?d=<encodeURIComponent(JSON)>
+    const uri = want.uri ?? '';
+    if (uri.startsWith('paiban://transfer')) {
+      const text = this.decodePayloadFromLink(uri);
+      if (text !== '') {
+        AppStorage.setOrCreate('share_import_payload', text);
+      }
+      return;
+    }
     const action = want.action ?? '';
     if (action !== 'ohos.want.action.sendData' && action !== 'ohos.want.action.viewData') {
       return;
@@ -59,6 +68,21 @@ export default class EntryAbility extends UIAbility {
     }).catch((err: BusinessError) => {
       hilog.error(DOMAIN, 'shareImport', 'getSharedData failed: %{public}s', JSON.stringify(err));
     });
+  }
+
+  // 从 paiban://transfer?d=<encoded> 链接中解出数据包 JSON
+  private decodePayloadFromLink(uri: string): string {
+    try {
+      const marker = '?d=';
+      const idx = uri.indexOf(marker);
+      if (idx === -1) {
+        return '';
+      }
+      return decodeURIComponent(uri.substring(idx + marker.length));
+    } catch (err) {
+      hilog.error(DOMAIN, 'shareImport', 'decode payload link failed: %{public}s', JSON.stringify(err));
+      return '';
+    }
   }
 
   onDestroy(): void {
