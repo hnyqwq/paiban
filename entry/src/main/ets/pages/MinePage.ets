@@ -166,7 +166,7 @@ export struct MinePage {
     if (ctx === undefined) {
       return;
     }
-    ctx.openLink('https://agreement-drcn.hispace.dbankcloud.cn/index.html?lang=zh&agreementId=2092349430081526528');
+    ctx.openLink('https://agreement-drcn.hispace.dbankcloud.cn/index.html?lang=zh&agreementId=2082051778836223232');
   }
 
   // 打开备案号官网（系统浏览器）
