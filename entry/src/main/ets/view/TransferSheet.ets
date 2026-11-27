@@ -6,6 +6,7 @@ import { uniformTypeDescriptor as utd } from '@kit.ArkData';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { ScheduleService } from '../service/ScheduleService';
 import { payloadShareUri, SHARE_PAYLOAD_FILE } from '../model/SharePayload';
+import KnockShareGuideCard, { CardRes } from '../model/KnockShareGuideCard';
 
 @Component
 export struct TransferSheetView {
@@ -14,6 +15,37 @@ export struct TransferSheetView {
   @State rangeText: string = '';
   @State knockReady: boolean = false;
   @State sending: boolean = false;
+  @State cardSwiperResources: CardRes[] = [];
+
+  // 碰一碰引导卡片（照搬 video-ltsc）
+  private getCardSwiperResources(): CardRes[] {
+    return [
+      {
+        title: $r('app.string.phone_can_knock_share'),
+        text: $r('app.string.knock_guide_phone_hos5'),
+        urlPrefix: 'https://app.hnyqwq.cn/hvideo/knock/knock_share_guide_phone_',
+        framesCount: 128,
+        startDelay: 50,
+        stopDelay: 500,
+      },
+      {
+        title: $r('app.string.phone_to_pc_can_knock_share'),
+        text: $r('app.string.knock_guide_phone_hos6'),
+        urlPrefix: 'https://app.hnyqwq.cn/hvideo/knock/knock_share_guide_pc_',
+        framesCount: 104,
+        startDelay: 50,
+        stopDelay: 50,
+      },
+      {
+        title: $r('app.string.pc_to_phone_can_knock_share'),
+        text: $r('app.string.knock_guide_pc_hos6'),
+        urlPrefix: 'https://app.hnyqwq.cn/hvideo/knock/knock_share_guide_pc_pull_',
+        framesCount: 150,
+        startDelay: 500,
+        stopDelay: 1000,
+      },
+    ];
+  }
 
   private getPayloadUri(): string {
     const ctx = AppStorage.get<common.UIAbilityContext>('context');
@@ -64,6 +96,7 @@ export struct TransferSheetView {
 
   aboutToAppear(): void {
     this.refreshSummary();
+    this.cardSwiperResources = this.getCardSwiperResources();
     try {
       harmonyShare.on('knockShare', this.knockCallback);
       this.knockReady = true;
@@ -126,6 +159,9 @@ export struct TransferSheetView {
       Text($r('app.string.transfer_knock'))
         .fontSize(18)
         .fontWeight(FontWeight.Bold)
+
+      // 碰一碰引导卡片（照搬 video-ltsc：动图 + 描述轮播）
+      KnockShareGuideCard({ cardSwiperResources: this.cardSwiperResources, isKnockSupported: this.knockReady })
 
       Text($r('app.string.transfer_summary', this.dayCount))
         .fontSize(13)

@@ -288,6 +288,13 @@
     { "name": "import_rules", "value": "Import shift rules" },
     { "name": "import_confirm", "value": "Import" },
     { "name": "import_done", "value": "Imported" },
-    { "name": "import_empty_range", "value": "No schedule in the selected range" }
+    { "name": "import_empty_range", "value": "No schedule in the selected range" },
+    { "name": "phone_can_knock_share", "value": "Knock to share between phones" },
+    { "name": "phone_to_pc_can_knock_share", "value": "Phone → PC/some tablets: knock to share" },
+    { "name": "pc_to_phone_can_knock_share", "value": "PC/some tablets → phone: knock to share" },
+    { "name": "knock_guide_phone_hos5", "value": "Phones require HarmonyOS 5 or later." },
+    { "name": "knock_guide_phone_hos6", "value": "PCs require HarmonyOS 6 or later.\nTablets require HarmonyOS 7 or later." },
+    { "name": "knock_guide_pc_hos6", "value": "PCs require HarmonyOS 6 or later.\nTablets require HarmonyOS 7 or later." },
+    { "name": "card_resource_loading", "value": "Loading card resources..." }
   ]
 }

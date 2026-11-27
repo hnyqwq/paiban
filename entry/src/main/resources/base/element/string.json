@@ -288,6 +288,13 @@
     { "name": "import_rules", "value": "导入排版规则" },
     { "name": "import_confirm", "value": "导入" },
     { "name": "import_done", "value": "导入成功" },
-    { "name": "import_empty_range", "value": "所选范围内没有排班数据" }
+    { "name": "import_empty_range", "value": "所选范围内没有排班数据" },
+    { "name": "phone_can_knock_share", "value": "手机间可碰一碰分享" },
+    { "name": "phone_to_pc_can_knock_share", "value": "手机→电脑/部分平板可碰一碰分享" },
+    { "name": "pc_to_phone_can_knock_share", "value": "电脑/部分平板→手机可碰一碰分享" },
+    { "name": "knock_guide_phone_hos5", "value": "手机需 HarmonyOS 5 及以上版本。" },
+    { "name": "knock_guide_phone_hos6", "value": "电脑需 HarmonyOS 6 及以上版本。\n平板需 HarmonyOS 7 及以上版本。" },
+    { "name": "knock_guide_pc_hos6", "value": "电脑需 HarmonyOS 6 及以上版本。\n平板需 HarmonyOS 7 及以上版本。" },
+    { "name": "card_resource_loading", "value": "卡片资源加载中..." }
   ]
 }
