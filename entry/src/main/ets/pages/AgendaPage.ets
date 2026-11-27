@@ -7,6 +7,7 @@ import {
 } from '../model/ScheduleTypes';
 import { ScheduleService } from '../service/ScheduleService';
 import { CalendarView } from '../view/CalendarView';
+import { KnockShareSection } from '../view/KnockShareSection';
 import { removeReminderById, syncAlarmsWithSchedule } from '../utils/CalendarReminder';
 
 // 已添加的代理提醒条目
@@ -537,6 +538,8 @@ export struct AgendaPage {
           this.dayDetail()
           this.reminderCard()
         }
+        // 碰一碰分享：页面底部直接外放
+        KnockShareSection()
         Text('') // 底部留白，避开悬浮 Tab 栏
           .height(100)
       }

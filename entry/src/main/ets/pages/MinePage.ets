@@ -7,7 +7,6 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { AlarmSettings } from '../model/ScheduleTypes';
 import { ScheduleService } from '../service/ScheduleService';
 import { resyncAlarms } from '../utils/CalendarReminder';
-import { TransferSheetView } from '../view/TransferSheet';
 
 function segString(res: Resource): string {
   try {
@@ -84,7 +83,6 @@ export struct MinePage {
   @State importText: string = '';
   @State alarmEditing: boolean = false; // 代理提醒设置编辑态：false 只读展示
   @State alarmDraft: AlarmSettings = new AlarmSettings();
-  @State transferShow: boolean = false; // 碰一碰分享半模态
 
   // 确认导入：解析并写入，成功后广播刷新
   confirmImport(): void {
@@ -663,31 +661,6 @@ export struct MinePage {
         .border({ width: 0.5, color: $r('sys.color.comp_divider') })
         .margin({ top: 12 })
         .onClick(() => this.openJoinTest())
-
-        // 碰一碰分享排版数据
-        Row() {
-          Text($r('app.string.transfer_knock'))
-            .fontSize(15)
-            .fontColor($r('sys.color.brand'))
-          Blank()
-          Text('›')
-            .fontSize(16)
-            .fontColor($r('sys.color.font_tertiary'))
-        }
-        .width('100%')
-        .padding(12)
-        .borderRadius(12)
-        .backgroundColor($r('sys.color.background_primary'))
-        .border({ width: 0.5, color: $r('sys.color.comp_divider') })
-        .margin({ top: 12 })
-        .onClick(() => {
-          this.transferShow = true;
-        })
-  }
-
-  @Builder
-  transferSheet() {
-    TransferSheetView()
   }
 
   build() {
@@ -744,11 +717,5 @@ export struct MinePage {
     .clip(false)
     .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
     .backgroundColor($r('sys.color.background_secondary'))
-    .bindSheet(this.transferShow, this.transferSheet(), {
-      height: SheetSize.FIT_CONTENT,
-      onWillDisappear: () => {
-        this.transferShow = false;
-      }
-    })
   }
 }

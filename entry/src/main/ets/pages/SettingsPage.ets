@@ -5,6 +5,7 @@ import {
   Shift, ShiftRules, PresetShift, PRESET_COLORS, normalizeTime, minutesToHoursText
 } from '../model/ScheduleTypes';
 import { ScheduleService } from '../service/ScheduleService';
+import { KnockShareSection } from '../view/KnockShareSection';
 
 function segString(res: Resource): string {
   try {
@@ -926,6 +927,8 @@ export struct SettingsPage {
           this.presetsSection()
         }
 
+        // 碰一碰分享：页面底部直接外放
+        KnockShareSection()
         Text('')
           .height(100)
       }
