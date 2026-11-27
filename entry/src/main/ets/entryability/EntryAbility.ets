@@ -34,9 +34,15 @@ export default class EntryAbility extends UIAbility {
     systemShare.getSharedData(want).then((data: systemShare.SharedData) => {
       const records = data.getRecords();
       for (const record of records) {
+        // 文本负载（general.text）：内容即数据包 JSON
+        if (record.content && record.utd === 'general.text') {
+          AppStorage.setOrCreate('share_import_payload', record.content);
+          return;
+        }
         if (!record.uri) {
           continue;
         }
+        // 文件负载（general.object）兜底：读出 JSON 文本
         try {
           const file = fileIo.openSync(record.uri, fileIo.OpenMode.READ_ONLY);
           const stat = fileIo.statSync(file.fd);
@@ -45,6 +51,7 @@ export default class EntryAbility extends UIAbility {
           fileIo.closeSync(file);
           const text = new util.TextDecoder('utf-8').decodeToString(new Uint8Array(buf));
           AppStorage.setOrCreate('share_import_payload', text);
+          return;
         } catch (err) {
           hilog.error(DOMAIN, 'shareImport', 'read shared payload failed: %{public}s', JSON.stringify(err));
         }

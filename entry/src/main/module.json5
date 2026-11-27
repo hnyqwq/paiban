@@ -66,6 +66,10 @@
             "uris": [
               {
                 "scheme": "file",
+                "utd": "general.text"
+              },
+              {
+                "scheme": "file",
                 "utd": "general.object",
                 "maxFileSupported": 1
               }

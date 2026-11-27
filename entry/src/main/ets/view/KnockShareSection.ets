@@ -5,7 +5,7 @@ import { systemShare, harmonyShare } from '@kit.ShareKit';
 import { uniformTypeDescriptor as utd } from '@kit.ArkData';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { ScheduleService } from '../service/ScheduleService';
-import { payloadShareUri } from '../model/SharePayload';
+import { buildPayloadJson } from '../model/SharePayload';
 import KnockShareGuideCard, { CardRes } from '../model/KnockShareGuideCard';
 
 @Component
@@ -87,14 +87,16 @@ export struct KnockShareSection {
       return null;
     }
     try {
+      // 以文本负载传输（≤200KB），接收端直接读 content，不落地文件管理
+      const json = buildPayloadJson();
       return new systemShare.SharedData({
-        utd: utd.UniformDataType.OBJECT,
-        uri: payloadShareUri(ctx),
+        utd: utd.UniformDataType.PLAIN_TEXT,
+        content: json,
         title: ctx.resourceManager.getStringSync($r('app.string.transfer_card_title')),
         description: ctx.resourceManager.getStringSync($r('app.string.transfer_card_desc'))
       });
     } catch (e) {
-      console.error('write payload failed:', JSON.stringify(e));
+      console.error('build payload failed:', JSON.stringify(e));
       return null;
     }
   }
