@@ -566,6 +566,16 @@ export class ScheduleService {
     }
   }
 
+  // 云端同步：解析导入的排班规则 JSON（公开包装 parseRules）
+  importRules(json: string): boolean {
+    if (this.prefs === null) {
+      return false;
+    }
+    const rules = this.parseRules(json);
+    this.saveRules(rules);
+    return true;
+  }
+
   // ===== 统计计算 =====
 
   findEntry(days: DayEntry[], date: string): DayEntry | undefined {

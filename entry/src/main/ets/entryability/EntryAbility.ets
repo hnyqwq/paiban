@@ -6,6 +6,7 @@ import { fileIo } from '@kit.CoreFileKit';
 import { util } from '@kit.ArkTS';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { ScheduleService } from '../service/ScheduleService';
+import { QQLoginHelper } from '../common/QQLoginHelper';
 
 const DOMAIN = 0x0000;
 
@@ -16,6 +17,9 @@ export default class EntryAbility extends UIAbility {
     AppStorage.setOrCreate('context', this.context);
     // 初始化排班本地存储（含外观设置应用）
     ScheduleService.getInstance().init(this.context);
+    // QQ 互联登录：冷启动回调
+    QQLoginHelper.init();
+    QQLoginHelper.handleResult(want);
     // 碰一碰/华为分享接收：冷启动路径
     this.handleShareWant(want);
   }
@@ -23,6 +27,8 @@ export default class EntryAbility extends UIAbility {
   onNewWant(want: Want): void {
     // 碰一碰/华为分享接收：热启动路径
     this.handleShareWant(want);
+    // QQ 互联登录：热启动回调
+    QQLoginHelper.handleResult(want);
   }
 
   // 解析分享数据：优先解析 paiban://transfer 深链，其次解析 text/文件负载

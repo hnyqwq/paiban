@@ -5,6 +5,8 @@
   "main": "",
   "author": "",
   "license": "",
-  "dependencies": {}
+  "dependencies": {
+    "@tencent/qq-open-sdk": "^1.0.4"
+  }
 }
 

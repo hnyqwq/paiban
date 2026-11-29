@@ -6,6 +6,7 @@ import { updateManager } from '@kit.AppGalleryKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { AlarmSettings } from '../model/ScheduleTypes';
 import { ScheduleService } from '../service/ScheduleService';
+import { AccountSection } from './AccountSection';
 import { resyncAlarms } from '../utils/CalendarReminder';
 
 function segString(res: Resource): string {
@@ -666,6 +667,9 @@ export struct MinePage {
   build() {
     Scroll(this.scroller) {
       Column() {
+        // 星河通行证登录 + 云端同步
+        AccountSection()
+
         if (this.isWideLayout) {
           // 大屏双栏：代理提醒在左，数据/外观/关于/隐私在右
           Row({ space: 8 }) {
