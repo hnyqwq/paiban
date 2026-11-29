@@ -4,6 +4,8 @@ import { UserProfile } from '../model/UserProfile'
 import { preferences } from '@kit.ArkData'
 import { common } from '@kit.AbilityKit'
 import { deviceInfo } from '@kit.BasicServicesKit'
+import { fileIo } from '@kit.CoreFileKit'
+import { util } from '@kit.ArkTS'
 
 const PREFS_NAME: string = 'auth_state'
 const KEY_USER_PROFILE: string = 'user_profile'
@@ -192,6 +194,84 @@ export class AuthManager {
       AuthManager.saveUserProfile(result.data)
     }
     return result
+  }
+
+  static async updateProfile(nickname: string, bio: string): Promise<HttpResponse> {
+    return HttpHelper.put('/profile', { 'nickname': nickname, 'bio': bio })
+  }
+
+  static async changeUsername(username: string): Promise<HttpResponse> {
+    return HttpHelper.put('/username', { 'username': username })
+  }
+
+  static async qqBindPhone(phone: string, code: string, bindToken: string): Promise<HttpResponse> {
+    const result: HttpResponse = await HttpHelper.post('/qq-app-bind-phone', {
+      'phone': phone,
+      'code': code,
+      'bindToken': bindToken,
+    })
+    if (result.code === 200) {
+      const token: string = AuthManager.extractToken(result.data)
+      if (token.length > 0) {
+        HttpHelper.saveToken(token)
+      }
+      if (result.data !== undefined) {
+        AuthManager.saveUserProfile(result.data)
+      }
+    }
+    return result
+  }
+
+  static async uploadAvatar(photoUri: string): Promise<HttpResponse> {
+    const knownExts: string[] = ['.jpg', '.jpeg', '.png', '.gif', '.webp']
+    let ext: string = '.jpg'
+    const dotIndex: number = photoUri.lastIndexOf('.')
+    if (dotIndex > 0) {
+      const candidate: string = photoUri.substring(dotIndex).toLowerCase()
+      if (candidate.length <= 5 && knownExts.includes(candidate)) {
+        ext = candidate
+      }
+    }
+    const mimeMap: Record<string, string> = {
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.png': 'image/png',
+      '.gif': 'image/gif',
+      '.webp': 'image/webp'
+    }
+    const mime: string = mimeMap[ext] ?? 'image/jpeg'
+    const boundary: string = '----XHTBBoundary' + Date.now().toString()
+    let srcFile: fileIo.File | null = null
+    try {
+      srcFile = fileIo.openSync(photoUri, fileIo.OpenMode.READ_ONLY)
+      const size: number = fileIo.statSync(srcFile.fd).size
+      if (size > 5 * 1024 * 1024) {
+        const ctx = AppStorage.get<common.UIAbilityContext>('context')
+        const msg: string = ctx === undefined ? '' : ctx.resourceManager.getStringSync($r('app.string.image_too_large').id)
+        return HttpResponse.create(400, msg)
+      }
+      const fileBuf: ArrayBuffer = new ArrayBuffer(size)
+      fileIo.readSync(srcFile.fd, fileBuf)
+      const head: string = `--${boundary}\r\nContent-Disposition: form-data; name="avatar"; filename="avatar${ext}"\r\nContent-Type: ${mime}\r\n\r\n`
+      const tail: string = `\r\n--${boundary}--\r\n`
+      const encoder: util.TextEncoder = new util.TextEncoder()
+      const headBytes: Uint8Array = encoder.encodeInto(head)
+      const tailBytes: Uint8Array = encoder.encodeInto(tail)
+      const merged: Uint8Array = new Uint8Array(headBytes.length + size + tailBytes.length)
+      merged.set(headBytes, 0)
+      merged.set(new Uint8Array(fileBuf), headBytes.length)
+      merged.set(tailBytes, headBytes.length + size)
+      return await HttpHelper.upload('/avatar', merged.buffer as ArrayBuffer,
+        'multipart/form-data; boundary=' + boundary)
+    } catch (e) {
+      const ctx = AppStorage.get<common.UIAbilityContext>('context')
+      const msg: string = ctx === undefined ? '' : ctx.resourceManager.getStringSync($r('app.string.read_image_failed').id)
+      return HttpResponse.create(500, msg)
+    } finally {
+      if (srcFile !== null) {
+        fileIo.closeSync(srcFile)
+      }
+    }
   }
 
   static async logout(): Promise<void> {

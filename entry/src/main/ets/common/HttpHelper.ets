@@ -95,6 +95,33 @@ export class HttpHelper {
     })
   }
 
+  static upload(path: string, data: ArrayBuffer, contentType: string): Promise<HttpResponse> {
+    const url: string = API_BASE_URL + path
+    const header: Record<string, string> = {
+      'Content-Type': contentType,
+    }
+    const token: string = HttpHelper.getToken()
+    if (token.length > 0) {
+      header['Authorization'] = 'Bearer ' + token
+    }
+    const options: http.HttpRequestOptions = {
+      method: http.RequestMethod.POST,
+      header: header,
+      expectDataType: http.HttpDataType.OBJECT,
+      connectTimeout: 30000,
+      readTimeout: 60000,
+      extraData: data,
+    }
+    const request = http.createHttp()
+    return request.request(url, options).then((response: http.HttpResponse) => {
+      return HttpHelper.handleResponse(response)
+    }).catch((e: Error) => {
+      return HttpResponse.create(500, '网络错误: ' + e.message)
+    }).finally(() => {
+      request.destroy()
+    })
+  }
+
   static get(path: string): Promise<HttpResponse> {
     return HttpHelper.request(http.RequestMethod.GET, path)
   }

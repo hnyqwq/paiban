@@ -29,4 +29,28 @@ export class UserProfile {
     }
     return ''
   }
+
+  canChangeUsername(): boolean {
+    if (this.usernameChangedAt.length === 0) {
+      return true
+    }
+    const changedAt = new Date(this.usernameChangedAt.replace(' ', 'T') + 'Z')
+    if (isNaN(changedAt.getTime())) {
+      return true
+    }
+    const daysLeft = Math.ceil(30 - (Date.now() - changedAt.getTime()) / 86400000)
+    return daysLeft <= 0
+  }
+
+  getUsernameCooldownDays(): number {
+    if (this.usernameChangedAt.length === 0) {
+      return 0
+    }
+    const changedAt = new Date(this.usernameChangedAt.replace(' ', 'T') + 'Z')
+    if (isNaN(changedAt.getTime())) {
+      return 0
+    }
+    const daysLeft = Math.ceil(30 - (Date.now() - changedAt.getTime()) / 86400000)
+    return daysLeft > 0 ? daysLeft : 0
+  }
 }
