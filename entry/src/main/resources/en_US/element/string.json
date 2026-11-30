@@ -493,6 +493,7 @@
     { "name": "collapse_other_login", "value": "Hide other login methods ▲" },
     { "name": "expand_other_login", "value": "Other login methods ▼" },
     { "name": "image_too_large", "value": "Image cannot exceed 5MB" },
-    { "name": "read_image_failed", "value": "Failed to read image" }
+    { "name": "read_image_failed", "value": "Failed to read image" },
+    { "name": "acc_last_sync", "value": "Last sync: %s" }
   ]
 }

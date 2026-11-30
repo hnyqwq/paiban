@@ -96,6 +96,7 @@ export struct AccountSection {
   @State regEmailCooldown: number = 0;
   @State smsCooldown: number = 0;
   @State syncing: boolean = false;
+  @State lastSyncText: string = '';
   private service: ScheduleService = ScheduleService.getInstance();
   private smsTimer: number = -1;
   private loginTimerId: number = -1;
@@ -117,6 +118,7 @@ export struct AccountSection {
       });
 
   aboutToAppear(): void {
+    this.lastSyncText = CloudSync.getLastSyncTimeText();
     this.loadLoginState();
     // 初始两个协议勾均未选：华为登录按钮禁用
     this.refreshHuaweiButtonEnabled();
@@ -1039,6 +1041,9 @@ export struct AccountSection {
     this.syncing = true;
     try {
       const code: number = await CloudSync.uploadAll(this.service);
+      if (code === 0) {
+        this.lastSyncText = CloudSync.getLastSyncTimeText();
+      }
       promptAction.showToast({ message: code === 0 ? $r('app.string.acc_upload_ok') : $r('app.string.acc_upload_failed') });
     } catch (e) {
       promptAction.showToast({ message: $r('app.string.acc_upload_failed') });
@@ -1054,6 +1059,9 @@ export struct AccountSection {
     this.syncing = true;
     try {
       const code: number = await CloudSync.downloadAll(this.service);
+      if (code === 0) {
+        this.lastSyncText = CloudSync.getLastSyncTimeText();
+      }
       if (code === 0) {
         promptAction.showToast({ message: $r('app.string.acc_download_ok') });
       } else if (code === 1) {
@@ -2004,7 +2012,7 @@ export struct AccountSection {
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
         Blank()
-        Text($r('app.string.acc_cloud_app'))
+        Text(this.lastSyncText.length > 0 ? $r('app.string.acc_last_sync', this.lastSyncText) : '')
           .fontSize(11)
           .fontColor($r('sys.color.font_tertiary'))
       }

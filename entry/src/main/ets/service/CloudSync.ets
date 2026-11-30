@@ -1,11 +1,48 @@
 // 云端同步服务：通过星河通行证 app-data 接口同步排班规则与排班计划
 // 返回状态码，由 UI 层映射为本地化文案
+import dataPreferences from '@ohos.data.preferences';
+import { common } from '@kit.AbilityKit';
 import { HttpHelper, HttpResponse } from '../common/HttpHelper'
 import { ScheduleService } from './ScheduleService'
 
 export const CLOUD_APP_ID: string = 'paiban'
 
 export class CloudSync {
+  // 记录最近一次同步成功时间
+  static saveLastSyncTime(): void {
+    try {
+      const context = AppStorage.get<common.UIAbilityContext>('context');
+      if (context === undefined) {
+        return;
+      }
+      const store = dataPreferences.getPreferencesSync(context, { name: 'account_state' });
+      store.putSync('last_sync_time', Date.now());
+      store.flush();
+    } catch (e) {
+      console.error('saveLastSyncTime error: ' + (e as Error).message);
+    }
+  }
+
+  // 读取最近同步时间（格式化文本，从未同步返回空串）
+  static getLastSyncTimeText(): string {
+    try {
+      const context = AppStorage.get<common.UIAbilityContext>('context');
+      if (context === undefined) {
+        return '';
+      }
+      const store = dataPreferences.getPreferencesSync(context, { name: 'account_state' });
+      const ts = store.getSync('last_sync_time', 0) as number;
+      if (ts <= 0) {
+        return '';
+      }
+      const d = new Date(ts);
+      const p = (n: number): string => n < 10 ? '0' + n : '' + n;
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    } catch (e) {
+      return '';
+    }
+  }
+
   // 上传全部排班数据：0 成功；1 排班计划失败；2 排班规则失败；3 预设排班失败
   static async uploadAll(service: ScheduleService): Promise<number> {
     const daysJson: string = JSON.stringify(service.getDays());
@@ -26,6 +63,7 @@ export class CloudSync {
     if (r3.code !== 200) {
       return 3;
     }
+    CloudSync.saveLastSyncTime();
     return 0;
   }
 
@@ -65,6 +103,7 @@ export class CloudSync {
     if (downloaded === 0) {
       return 1;
     }
+    CloudSync.saveLastSyncTime();
     return 0;
   }
 

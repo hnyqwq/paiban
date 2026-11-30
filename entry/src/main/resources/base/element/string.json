@@ -493,6 +493,7 @@
     { "name": "collapse_other_login", "value": "收起其他登录方式 ▲" },
     { "name": "expand_other_login", "value": "其他登录方式 ▼" },
     { "name": "image_too_large", "value": "图片大小不能超过5MB" },
-    { "name": "read_image_failed", "value": "读取图片失败" }
+    { "name": "read_image_failed", "value": "读取图片失败" },
+    { "name": "acc_last_sync", "value": "上次同步: %s" }
   ]
 }
