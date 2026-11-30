@@ -123,19 +123,19 @@ export struct KnockShareSection {
       KnockShareGuideCard({ cardSwiperResources: this.cardSwiperResources, isKnockSupported: this.knockReady })
 
       Row() {
-        Text(this.knockReady ? $r('app.string.transfer_waiting') : $r('app.string.transfer_unsupported'))
+        Text($r('app.string.transfer_unsupported'))
           .fontSize(14)
-          .fontColor(this.knockReady ? $r('sys.color.brand') : $r('sys.color.font_tertiary'))
+          .fontColor($r('sys.color.font_tertiary'))
         Blank()
         LoadingProgress()
           .width(18)
           .height(18)
-          .visibility(this.sending ? Visibility.Visible : Visibility.None)
       }
       .width('100%')
       .padding(12)
       .borderRadius(12)
       .backgroundColor($r('sys.color.background_primary'))
+      .visibility(this.knockReady && !this.sending ? Visibility.None : Visibility.Visible)
 
       Button($r('app.string.transfer_open_panel'))
         .width('100%')
