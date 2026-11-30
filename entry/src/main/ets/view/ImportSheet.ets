@@ -143,16 +143,9 @@ export struct ImportSheetView {
 
   @Builder
   titleRow() {
-    Column() {
-      Text($r('app.string.import_title'))
-        .fontSize(18)
-        .fontWeight(FontWeight.Bold)
-      Divider()
-        .color($r('sys.color.comp_divider'))
-        .margin({ top: 10 })
-    }
-    .width('100%')
-    .alignItems(HorizontalAlign.Center)
+    Divider()
+      .color($r('sys.color.comp_divider'))
+      .margin({ top: 4 })
   }
 
   @Builder
@@ -210,6 +203,7 @@ export struct ImportSheetView {
       .width(1)
       .height(1)
       .bindSheet(this.show, this.sheetContent(), {
+        title: { title: $r('app.string.import_title') },
         height: SheetSize.FIT_CONTENT,
         onWillDisappear: () => {
           this.show = false;
