@@ -180,6 +180,7 @@ export struct KnockShareSection {
     .padding(12)
     .borderRadius(12)
     .backgroundColor($r('sys.color.background_primary'))
+    .border({ width: 0.5, color: $r('sys.color.comp_divider') })
     .onClick(() => {
       this.shareChoice = id;
       if (id === 5) {
