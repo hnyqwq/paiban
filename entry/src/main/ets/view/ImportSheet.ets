@@ -114,13 +114,16 @@ export struct ImportSheetView {
   @Builder
   optionRow(id: number, label: Resource, enabled: boolean) {
     Row() {
-      Text()
+      Checkbox()
+        .select(this.choice === id)
         .width(18)
         .height(18)
-        .borderRadius(9)
-        .border({ width: 2, color: this.choice === id ? $r('sys.color.brand') : $r('sys.color.font_tertiary') })
-        .backgroundColor(this.choice === id ? $r('sys.color.brand') : Color.Transparent)
         .margin({ right: 10 })
+        .onChange((value: boolean) => {
+          if (enabled && value) {
+            this.choice = id;
+          }
+        })
       Text(label)
         .fontSize(15)
         .fontColor(enabled ? $r('sys.color.font_primary') : $r('sys.color.font_tertiary'))
@@ -139,11 +142,24 @@ export struct ImportSheetView {
   }
 
   @Builder
-  sheetContent() {
-    Column({ space: 12 }) {
+  titleRow() {
+    Column() {
       Text($r('app.string.import_title'))
         .fontSize(18)
         .fontWeight(FontWeight.Bold)
+      Divider()
+        .color($r('sys.color.comp_divider'))
+        .margin({ top: 12 })
+    }
+    .width('100%')
+    .alignItems(HorizontalAlign.Center)
+    .padding({ bottom: 4 })
+  }
+
+  @Builder
+  sheetContent() {
+    Column({ space: 12 }) {
+      this.titleRow()
 
       Text($r('app.string.import_from'))
         .fontSize(13)

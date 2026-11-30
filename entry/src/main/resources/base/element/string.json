@@ -276,7 +276,7 @@
     { "name": "transfer_open_panel", "value": "通过分享面板发送" },
     { "name": "transfer_sent", "value": "已发送" },
     { "name": "transfer_failed", "value": "发送失败，请重试" },
-    { "name": "import_title", "value": "接收到的排版" },
+    { "name": "import_title", "value": "接收到的排班" },
     { "name": "import_from", "value": "来自附近的设备" },
     { "name": "import_has_rules", "value": "· 包含排版规则" },
     { "name": "import_summary_days", "value": "· 排班 %1$d 天" },
