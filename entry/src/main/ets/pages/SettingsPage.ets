@@ -930,7 +930,7 @@ export struct SettingsPage {
         // 碰一碰分享：页面底部直接外放
         KnockShareSection()
         Text('')
-          .height(100)
+          .height(160)
       }
       .width('100%')
       .padding({ left: 12, right: 12, top: 110 })
