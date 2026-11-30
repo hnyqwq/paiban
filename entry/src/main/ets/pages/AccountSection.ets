@@ -1951,6 +1951,7 @@ export struct AccountSection {
       }
     }
     .width('100%')
+    .margin({ top: 12 })
     .padding({ left: 14, right: 14, top: 12, bottom: 8 })
     .borderRadius(12)
     .backgroundColor($r('sys.color.background_primary'))
@@ -2033,6 +2034,7 @@ export struct AccountSection {
       .width('100%')
     }
     .width('100%')
+    .margin({ top: 12 })
     .padding({ left: 12, right: 12, top: 12, bottom: 12 })
     .borderRadius(12)
     .backgroundColor($r('sys.color.background_primary'))
@@ -2040,7 +2042,7 @@ export struct AccountSection {
   }
 
   build() {
-    Column({ space: 8 }) {
+    Column() {
       this.UserCard()
 
       if (!this.isLoggedIn) {
@@ -2081,7 +2083,7 @@ export struct AccountSection {
           .margin({ left: 12 })
         }
         .width('100%')
-        .margin({ top: 4 })
+        .margin({ top: 12 })
 
         this.QqAgreementRow()
         this.HuaweiAgreementRow()
@@ -2089,7 +2091,7 @@ export struct AccountSection {
         Text(this.showLoginPanel ? $r('app.string.collapse_other_login') : $r('app.string.expand_other_login'))
           .fontSize(13)
           .fontColor('#0A59F7')
-          .margin({ top: 8, bottom: 4 })
+          .margin({ top: 16, bottom: 16 })
           .onClick(() => {
             this.showLoginPanel = !this.showLoginPanel;
           })
