@@ -2043,9 +2043,8 @@ export struct AccountSection {
 
   build() {
     Column() {
-      this.UserCard()
-
       if (!this.isLoggedIn) {
+        this.UserCard()
         Row() {
           Column() {
             LoginWithHuaweiIDButton({
