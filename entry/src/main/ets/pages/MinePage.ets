@@ -709,6 +709,7 @@ export struct MinePage {
         }
         .width('100%')
         .alignItems(HorizontalAlign.Center)
+        .margin({ top: 16 })
         .padding({ left: 10, right: 10, bottom: 160 })
       }
       .width('100%')
