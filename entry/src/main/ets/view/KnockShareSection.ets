@@ -13,6 +13,7 @@ export struct KnockShareSection {
   @State dayCount: number = 0;
   @State knockReady: boolean = false;
   @State sending: boolean = false;
+  @State shareChoice: number = 1; // 分享范围：1 本月 2 本星期 3 全部 4 仅规则
   @State cardSwiperResources: CardRes[] = [];
 
   private knockCallback = (target: harmonyShare.SharableTarget) => {
@@ -88,7 +89,7 @@ export struct KnockShareSection {
     }
     try {
       // 以深链传输（照搬 video-ltsc 链接分享模式）：接收端 skills 匹配 paiban:// scheme 直接拉起
-      const link = `paiban://transfer?d=${encodeURIComponent(buildPayloadJson())}`;
+      const link = `paiban://transfer?d=${encodeURIComponent(buildPayloadJson(this.shareChoice))}`;
       return new systemShare.SharedData({
         utd: utd.UniformDataType.HYPERLINK,
         content: link,
@@ -118,9 +119,46 @@ export struct KnockShareSection {
     });
   }
 
+  @Builder
+  shareOptionRow(id: number, label: Resource) {
+    Row() {
+      Checkbox()
+        .select(this.shareChoice === id)
+        .width(18)
+        .height(18)
+        .margin({ right: 10 })
+        .onChange((value: boolean) => {
+          if (value) {
+            this.shareChoice = id;
+          }
+        })
+      Text(label)
+        .fontSize(15)
+        .fontColor($r('sys.color.font_primary'))
+      Blank()
+    }
+    .width('100%')
+    .padding(12)
+    .borderRadius(12)
+    .backgroundColor($r('sys.color.background_primary'))
+    .onClick(() => {
+      this.shareChoice = id;
+    })
+  }
+
   build() {
     Column({ space: 12 }) {
       KnockShareGuideCard({ cardSwiperResources: this.cardSwiperResources, isKnockSupported: this.knockReady })
+
+      Text($r('app.string.share_range_choose'))
+        .fontSize(13)
+        .fontColor($r('sys.color.font_secondary'))
+        .alignSelf(ItemAlign.Start)
+
+      this.shareOptionRow(1, $r('app.string.share_month'))
+      this.shareOptionRow(2, $r('app.string.share_week'))
+      this.shareOptionRow(3, $r('app.string.share_all'))
+      this.shareOptionRow(4, $r('app.string.share_rules'))
 
       Row() {
         Text($r('app.string.transfer_unsupported'))
