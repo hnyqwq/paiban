@@ -279,7 +279,7 @@
     { "name": "share_week", "value": "Share this week" },
     { "name": "share_all", "value": "Share all schedules" },
     { "name": "share_rules", "value": "Share rules only" },
-    { "name": "share_pick_date", "value": "Share a specific date" },
+    { "name": "share_pick_date", "value": "Share a date range" },
     { "name": "share_expand", "value": "Share options ▼" },
     { "name": "share_collapse", "value": "Share options ▲" },
     { "name": "transfer_sent", "value": "Sent" },

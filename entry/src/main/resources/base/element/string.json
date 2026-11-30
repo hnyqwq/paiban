@@ -279,7 +279,7 @@
     { "name": "share_week", "value": "分享本星期排班" },
     { "name": "share_all", "value": "分享全部排班" },
     { "name": "share_rules", "value": "仅分享排班规则" },
-    { "name": "share_pick_date", "value": "分享指定日期" },
+    { "name": "share_pick_date", "value": "分享日期段" },
     { "name": "share_expand", "value": "展开分享选项 ▼" },
     { "name": "share_collapse", "value": "收起分享选项 ▲" },
     { "name": "transfer_sent", "value": "已发送" },
