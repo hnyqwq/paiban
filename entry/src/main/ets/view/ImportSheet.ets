@@ -149,11 +149,10 @@ export struct ImportSheetView {
         .fontWeight(FontWeight.Bold)
       Divider()
         .color($r('sys.color.comp_divider'))
-        .margin({ top: 12 })
+        .margin({ top: 10 })
     }
     .width('100%')
     .alignItems(HorizontalAlign.Center)
-    .padding({ bottom: 4 })
   }
 
   @Builder
@@ -203,7 +202,7 @@ export struct ImportSheetView {
         .onClick(() => this.doImport())
     }
     .width('100%')
-    .padding({ left: 16, right: 16, top: 8, bottom: 16 })
+    .padding({ left: 16, right: 16, top: 0, bottom: 16 })
   }
 
   build() {
