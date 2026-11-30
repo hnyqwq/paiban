@@ -172,6 +172,7 @@ export struct KnockShareSection {
         Text(dateText)
           .fontSize(13)
           .fontColor($r('sys.color.font_secondary'))
+          .margin({ left: 8 })
       }
       Blank()
     }
