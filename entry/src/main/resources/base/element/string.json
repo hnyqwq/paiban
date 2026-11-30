@@ -365,7 +365,6 @@
     { "name": "acc_qq_login_failed", "value": "QQ登录失败" },
     { "name": "acc_qq_init_failed", "value": "QQ登录初始化失败" },
     { "name": "acc_cloud_title", "value": "云端同步" },
-    { "name": "acc_cloud_app", "value": "应用: paiban" },
     { "name": "acc_cloud_desc", "value": "同步内容：排班规则、排班计划、预设排班" },
     { "name": "acc_upload", "value": "上传到云端" },
     { "name": "acc_download", "value": "从云端下载" },

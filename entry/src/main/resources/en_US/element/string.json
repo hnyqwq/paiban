@@ -365,7 +365,6 @@
     { "name": "acc_qq_login_failed", "value": "QQ sign-in failed" },
     { "name": "acc_qq_init_failed", "value": "QQ sign-in init failed" },
     { "name": "acc_cloud_title", "value": "Cloud sync" },
-    { "name": "acc_cloud_app", "value": "App: paiban" },
     { "name": "acc_cloud_desc", "value": "Syncs shift rules, schedule plans and presets" },
     { "name": "acc_upload", "value": "Upload" },
     { "name": "acc_download", "value": "Download" },
