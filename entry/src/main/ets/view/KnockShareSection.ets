@@ -13,7 +13,9 @@ export struct KnockShareSection {
   @State dayCount: number = 0;
   @State knockReady: boolean = false;
   @State sending: boolean = false;
-  @State shareChoice: number = 1; // 分享范围：1 本月 2 本星期 3 全部 4 仅规则
+  @State shareChoice: number = 1; // 分享范围：1 本月 2 本星期 3 全部 4 仅规则 5 指定日期
+  @State shareDate: Date = new Date(); // 指定日期模式的选中日期
+  @State shareExpanded: boolean = false; // 分享选项默认收起，点击展开
   @State cardSwiperResources: CardRes[] = [];
 
   private knockCallback = (target: harmonyShare.SharableTarget) => {
@@ -89,7 +91,7 @@ export struct KnockShareSection {
     }
     try {
       // 以深链传输（照搬 video-ltsc 链接分享模式）：接收端 skills 匹配 paiban:// scheme 直接拉起
-      const link = `paiban://transfer?d=${encodeURIComponent(buildPayloadJson(this.shareChoice))}`;
+      const link = `paiban://transfer?d=${encodeURIComponent(buildPayloadJson(this.shareChoice, this.pickDateText()))}`;
       return new systemShare.SharedData({
         utd: utd.UniformDataType.HYPERLINK,
         content: link,
@@ -119,8 +121,27 @@ export struct KnockShareSection {
     });
   }
 
+  // 指定日期文本（yyyy-MM-dd，与数据包日期键一致）
+  private pickDateText(): string {
+    const d = this.shareDate;
+    const p = (n: number): string => n < 10 ? '0' + n : '' + n;
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+
+  private showDatePicker(): void {
+    this.getUIContext().showDatePickerDialog({
+      start: new Date(2000, 0, 1),
+      end: new Date(2100, 11, 31),
+      selected: this.shareDate,
+      onDateAccept: (value: Date) => {
+        this.shareDate = value;
+        this.shareChoice = 5;
+      }
+    });
+  }
+
   @Builder
-  shareOptionRow(id: number, label: Resource) {
+  shareOptionRow(id: number, label: Resource, dateText: string) {
     Row() {
       Checkbox()
         .select(this.shareChoice === id)
@@ -130,11 +151,19 @@ export struct KnockShareSection {
         .onChange((value: boolean) => {
           if (value) {
             this.shareChoice = id;
+            if (id === 5) {
+              this.showDatePicker();
+            }
           }
         })
       Text(label)
         .fontSize(15)
         .fontColor($r('sys.color.font_primary'))
+      if (dateText.length > 0) {
+        Text(dateText)
+          .fontSize(13)
+          .fontColor($r('sys.color.font_secondary'))
+      }
       Blank()
     }
     .width('100%')
@@ -143,6 +172,9 @@ export struct KnockShareSection {
     .backgroundColor($r('sys.color.background_primary'))
     .onClick(() => {
       this.shareChoice = id;
+      if (id === 5) {
+        this.showDatePicker();
+      }
     })
   }
 
@@ -150,34 +182,44 @@ export struct KnockShareSection {
     Column({ space: 12 }) {
       KnockShareGuideCard({ cardSwiperResources: this.cardSwiperResources, isKnockSupported: this.knockReady })
 
-      Text($r('app.string.share_range_choose'))
+      Text(this.shareExpanded ? $r('app.string.share_collapse') : $r('app.string.share_expand'))
         .fontSize(13)
-        .fontColor($r('sys.color.font_secondary'))
-        .alignSelf(ItemAlign.Start)
+        .fontColor('#0A59F7')
+        .onClick(() => {
+          this.shareExpanded = !this.shareExpanded;
+        })
 
-      this.shareOptionRow(1, $r('app.string.share_month'))
-      this.shareOptionRow(2, $r('app.string.share_week'))
-      this.shareOptionRow(3, $r('app.string.share_all'))
-      this.shareOptionRow(4, $r('app.string.share_rules'))
+      if (this.shareExpanded) {
+        Text($r('app.string.share_range_choose'))
+          .fontSize(13)
+          .fontColor($r('sys.color.font_secondary'))
+          .alignSelf(ItemAlign.Start)
 
-      Row() {
-        Text($r('app.string.transfer_unsupported'))
-          .fontSize(14)
-          .fontColor($r('sys.color.font_tertiary'))
-        Blank()
-        LoadingProgress()
-          .width(18)
-          .height(18)
-      }
-      .width('100%')
-      .padding(12)
-      .borderRadius(12)
-      .backgroundColor($r('sys.color.background_primary'))
-      .visibility(this.knockReady && !this.sending ? Visibility.None : Visibility.Visible)
+        this.shareOptionRow(1, $r('app.string.share_month'), '')
+        this.shareOptionRow(2, $r('app.string.share_week'), '')
+        this.shareOptionRow(3, $r('app.string.share_all'), '')
+        this.shareOptionRow(4, $r('app.string.share_rules'), '')
+        this.shareOptionRow(5, $r('app.string.share_pick_date'), this.pickDateText())
 
-      Button($r('app.string.transfer_open_panel'))
+        Row() {
+          Text($r('app.string.transfer_unsupported'))
+            .fontSize(14)
+            .fontColor($r('sys.color.font_tertiary'))
+          Blank()
+          LoadingProgress()
+            .width(18)
+            .height(18)
+        }
         .width('100%')
-        .onClick(() => this.shareToPanel())
+        .padding(12)
+        .borderRadius(12)
+        .backgroundColor($r('sys.color.background_primary'))
+        .visibility(this.knockReady && !this.sending ? Visibility.None : Visibility.Visible)
+
+        Button($r('app.string.transfer_open_panel'))
+          .width('100%')
+          .onClick(() => this.shareToPanel())
+      }
     }
     .width('100%')
     .margin({ top: 12 })

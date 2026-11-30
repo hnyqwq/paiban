@@ -37,11 +37,17 @@ export function filterDaysByMode(days: DayEntry[], mode: number): DayEntry[] {
 }
 
 // 构造数据包 JSON（文本负载，总量需 ≤200KB，Share Kit IPC 上限）
-// mode：1 本月 2 本星期 3 全部 4 仅规则
-export function buildPayloadJson(mode: number = 3): string {
+// mode：1 本月 2 本星期 3 全部 4 仅规则 5 指定日期（pickDate=yyyy-MM-dd）
+export function buildPayloadJson(mode: number = 3, pickDate: string = ''): string {
   const svc = ScheduleService.getInstance();
   const payload = new SharePayload();
   payload.rules = svc.getRules();
-  payload.days = mode === 4 ? [] : filterDaysByMode(svc.getDays(), mode);
+  if (mode === 4) {
+    payload.days = [];
+  } else if (mode === 5 && pickDate !== '') {
+    payload.days = svc.getDays().filter((d: DayEntry) => d.date === pickDate);
+  } else {
+    payload.days = filterDaysByMode(svc.getDays(), mode);
+  }
   return JSON.stringify(payload);
 }
