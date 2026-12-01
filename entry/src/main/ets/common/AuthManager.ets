@@ -33,7 +33,7 @@ export class AuthManager {
   }
 
   static async login(username: string, password: string): Promise<HttpResponse> {
-    const result: HttpResponse = await HttpHelper.post('/login', { 'username': username, 'password': password })
+    const result: HttpResponse = await HttpHelper.post('/login', { 'username': username, 'password': password }, false)
     if (result.code === 200 || result.code === 211) {
       const token: string = AuthManager.extractToken(result.data)
       if (token.length > 0) {
@@ -47,7 +47,7 @@ export class AuthManager {
   }
 
   static async loginSms(phone: string, code: string): Promise<HttpResponse> {
-    const result: HttpResponse = await HttpHelper.post('/login-sms', { 'phone': phone, 'code': code })
+    const result: HttpResponse = await HttpHelper.post('/login-sms', { 'phone': phone, 'code': code }, false)
     if (result.code === 200 || result.code === 211) {
       const token: string = AuthManager.extractToken(result.data)
       if (token.length > 0) {
@@ -61,7 +61,7 @@ export class AuthManager {
   }
 
   static async loginEmail(email: string, code: string): Promise<HttpResponse> {
-    const result: HttpResponse = await HttpHelper.post('/login-email', { 'email': email, 'code': code })
+    const result: HttpResponse = await HttpHelper.post('/login-email', { 'email': email, 'code': code }, false)
     if (result.code === 200 || result.code === 211) {
       const token: string = AuthManager.extractToken(result.data)
       if (token.length > 0) {
@@ -82,7 +82,7 @@ export class AuthManager {
       'unionID': unionID,
       'nickName': nickName,
       'avatarUri': avatarUri,
-    })
+    }, false)
     if (result.code === 200 || result.code === 211) {
       const token: string = AuthManager.extractToken(result.data)
       if (token.length > 0) {
@@ -122,7 +122,7 @@ export class AuthManager {
     const result: HttpResponse = await HttpHelper.post('/qq-app-login', {
       'authCode': authCode,
       'appId': appId.toString(),
-    })
+    }, false)
     if (result.code === 200) {
       const token: string = AuthManager.extractToken(result.data)
       if (token.length > 0) {
@@ -167,7 +167,7 @@ export class AuthManager {
     if (emailCode !== undefined && emailCode.length > 0) {
       body['emailCode'] = emailCode
     }
-    const result: HttpResponse = await HttpHelper.post('/register', body as Record<string, Object>)
+    const result: HttpResponse = await HttpHelper.post('/register', body as Record<string, Object>, false)
     if (result.code === 200) {
       const token: string = AuthManager.extractToken(result.data)
       if (token.length > 0) {
@@ -181,11 +181,11 @@ export class AuthManager {
   }
 
   static async sendSmsCode(phone: string): Promise<HttpResponse> {
-    return HttpHelper.post('/send-code', { 'phone': phone })
+    return HttpHelper.post('/send-code', { 'phone': phone }, false)
   }
 
   static async sendEmailCode(email: string): Promise<HttpResponse> {
-    return HttpHelper.post('/send-email-code', { 'email': email })
+    return HttpHelper.post('/send-email-code', { 'email': email }, false)
   }
 
   static async getProfile(): Promise<HttpResponse> {

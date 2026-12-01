@@ -27,7 +27,7 @@ export class HttpHelper {
     return AppStorage.get<common.UIAbilityContext>('context')
   }
 
-  private static handleResponse(response: http.HttpResponse): HttpResponse {
+  private static handleResponse(response: http.HttpResponse, withAuth: boolean): HttpResponse {
     if (response.responseCode === 200 || response.responseCode === 201) {
       const result: Object = response.result
       if (typeof result === 'object' && result !== null) {
@@ -46,7 +46,8 @@ export class HttpHelper {
       }
       return HttpResponse.create(500, '请求失败')
     }
-    if (response.responseCode === 401) {
+    if (response.responseCode === 401 && withAuth) {
+      // 仅携带登录态的请求才把 401 视为登录过期；登录/注册等匿名接口的 401 按服务端原文返回
       HttpHelper.clearToken()
       if (HttpHelper.onAuthExpired !== null) {
         HttpHelper.onAuthExpired()
@@ -66,14 +67,18 @@ export class HttpHelper {
     return HttpResponse.create(response.responseCode, '请求失败')
   }
 
-  static request(method: http.RequestMethod, path: string, body?: Record<string, Object>): Promise<HttpResponse> {
+  static request(method: http.RequestMethod, path: string,
+    body?: Record<string, Object>, withAuth: boolean = true): Promise<HttpResponse> {
     const url: string = API_BASE_URL + path
     const header: Record<string, string> = {
       'Content-Type': 'application/json',
     }
-    const token: string = HttpHelper.getToken()
-    if (token.length > 0) {
-      header['Authorization'] = 'Bearer ' + token
+    // 登录/注册等匿名接口不携带本地 token：过期 token 会让服务端直接拒绝登录请求
+    if (withAuth) {
+      const token: string = HttpHelper.getToken()
+      if (token.length > 0) {
+        header['Authorization'] = 'Bearer ' + token
+      }
     }
     const options: http.HttpRequestOptions = {
       method: method,
@@ -87,7 +92,7 @@ export class HttpHelper {
     }
     const request = http.createHttp()
     return request.request(url, options).then((response: http.HttpResponse) => {
-      return HttpHelper.handleResponse(response)
+      return HttpHelper.handleResponse(response, withAuth)
     }).catch((e: Error) => {
       return HttpResponse.create(500, '网络错误: ' + e.message)
     }).finally(() => {
@@ -114,7 +119,7 @@ export class HttpHelper {
     }
     const request = http.createHttp()
     return request.request(url, options).then((response: http.HttpResponse) => {
-      return HttpHelper.handleResponse(response)
+      return HttpHelper.handleResponse(response, true)
     }).catch((e: Error) => {
       return HttpResponse.create(500, '网络错误: ' + e.message)
     }).finally(() => {
@@ -126,8 +131,8 @@ export class HttpHelper {
     return HttpHelper.request(http.RequestMethod.GET, path)
   }
 
-  static post(path: string, body: Record<string, Object>): Promise<HttpResponse> {
-    return HttpHelper.request(http.RequestMethod.POST, path, body)
+  static post(path: string, body: Record<string, Object>, withAuth: boolean = true): Promise<HttpResponse> {
+    return HttpHelper.request(http.RequestMethod.POST, path, body, withAuth)
   }
 
   static put(path: string, body: Record<string, Object>): Promise<HttpResponse> {

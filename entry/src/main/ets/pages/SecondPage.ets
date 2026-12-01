@@ -12,6 +12,7 @@ export struct SecondPage {  scroller: Scroller = new Scroller();
   @State rules: ShiftRules = new ShiftRules();
   @StorageLink('scheduleDataVersion') @Watch('onDataChanged') scheduleDataVersion: number = 0;
   @StorageLink('rulesChanged') @Watch('onRulesChanged') rulesChanged: number = 0;
+  @StorageProp('currentTab') @Watch('onTabVisible') currentTab: number = -1; // 切回本页时兜底重读规则，避免规则修改后未刷新
   @State renderTick: number = 0; // 数据/规则变化时自增，强制图表与列表重建
   @StorageProp('isWideLayout') isWideLayout: boolean = false; // 大屏（≥lg 断点）双栏布局
 
@@ -24,6 +25,15 @@ export struct SecondPage {  scroller: Scroller = new Scroller();
     this.rules = this.service.getRules();
     this.refresh();
     this.renderTick++;
+  }
+
+  // 切回本页时重读规则并刷新统计，兜底规则变更通知未生效的情况（本页为第 3 个页签）
+  onTabVisible(): void {
+    if (this.currentTab !== 2) {
+      return;
+    }
+    this.rules = this.service.getRules();
+    this.refresh();
   }
   private service: ScheduleService = ScheduleService.getInstance();
 

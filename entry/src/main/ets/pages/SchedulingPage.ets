@@ -55,6 +55,7 @@ export struct SchedulingPage {
   @StorageLink('scheduleDataVersion') @Watch('onDataChanged') scheduleDataVersion: number = 0;
   @StorageLink('rulesChanged') @Watch('onRulesChanged') rulesChanged: number = 0;
   @StorageLink('presetsChanged') @Watch('onPresetsChanged') presetsChanged: number = 0;
+  @StorageProp('currentTab') @Watch('onTabVisible') currentTab: number = -1; // 切回本页时兜底重读规则，避免规则修改后未刷新
   @State renderTick: number = 0; // 数据/规则变化时自增，强制概览列表重建
   private service: ScheduleService = ScheduleService.getInstance();
 
@@ -550,6 +551,16 @@ export struct SchedulingPage {
   }
 
   onRulesChanged(): void {
+    this.rules = this.service.getRules();
+    this.refreshStats();
+    this.renderTick++;
+  }
+
+  // 切回本页时重读规则并刷新概览，兜底规则变更通知未生效的情况（本页为第 2 个页签）
+  onTabVisible(): void {
+    if (this.currentTab !== 1) {
+      return;
+    }
     this.rules = this.service.getRules();
     this.refreshStats();
     this.renderTick++;

@@ -118,9 +118,13 @@ export struct SettingsPage {
   toggleRule(key: string, isOn: boolean): void {
     if (isOn) {
       const stash = this.ruleStash[key];
-      this.setRuleValue(key, stash !== undefined ? stash : this.ruleDefaults[key]);
+      // 关闭前没有记录或记录为 0 时用默认值，确保重新开启后输入框正常显示
+      this.setRuleValue(key, stash !== undefined && stash > 0 ? stash : this.ruleDefaults[key]);
     } else {
-      this.ruleStash[key] = this.ruleValue(key);
+      const cur = this.ruleValue(key);
+      if (cur > 0) {
+        this.ruleStash[key] = cur;
+      }
       this.setRuleValue(key, 0);
     }
   }
@@ -460,6 +464,9 @@ export struct SettingsPage {
           .width('100%')
           .margin({ top: 6 })
           .onChange((v: string) => {
+            if (v === '') {
+              return; // 清空输入不立即置 0，避免误触发规则禁用
+            }
             this.setRuleValue(key, Number(v) || 0);
           })
       }
