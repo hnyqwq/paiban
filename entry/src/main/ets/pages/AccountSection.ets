@@ -81,6 +81,7 @@ export struct AccountSection {
   @State bindSmsCode: string = '';
   @State bindToken: string = '';
   @State bindIsHuawei: boolean = false;
+  @State bindIsQq: boolean = false; // QQ 登录未绑定时用 /qq-app-bind-phone，action 为 qq_bind_phone 的 bindToken 走通用 /bind-phone 会被拒绝
   @State bindUnionId: string = '';
   @State bindOpenId: string = '';
   @State bindNickName: string = '';
@@ -619,6 +620,7 @@ export struct AccountSection {
     if (bindToken.length > 0) {
       this.bindToken = bindToken;
       this.bindIsHuawei = false;
+      this.bindIsQq = false;
       this.bindPhone = '';
       this.bindSmsCode = '';
       this.showBindPhone = true;
@@ -725,6 +727,10 @@ export struct AccountSection {
       if (this.bindIsHuawei) {
         result = await AuthManager.huaweiBindPhone(this.bindPhone, this.bindSmsCode, this.bindToken,
           this.bindUnionId, this.bindOpenId, this.bindNickName, this.bindAvatarUri);
+      } else if (this.bindIsQq) {
+        // QQ 未绑定流程：bindToken 的 action 是 qq_bind_phone，必须走专用接口，
+        // 通用 /bind-phone 会校验 action 不符而报「令牌类型错误」
+        result = await AuthManager.qqBindPhone(this.bindPhone, this.bindSmsCode, this.bindToken);
       } else {
         result = await AuthManager.bindPhone(this.bindPhone, this.bindSmsCode, this.bindToken);
       }
@@ -870,6 +876,7 @@ export struct AccountSection {
           if (bindToken.length > 0) {
             this.bindToken = bindToken;
             this.bindIsHuawei = false;
+            this.bindIsQq = true;
             this.bindPhone = '';
             this.bindSmsCode = '';
             this.showBindPhone = true;
