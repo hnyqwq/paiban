@@ -196,12 +196,27 @@ export class AuthManager {
     return result
   }
 
+  private static applyRotatedToken(result: HttpResponse): void {
+    if (result.code === 200) {
+      const token: string = AuthManager.extractToken(result.data)
+      if (token.length > 0) {
+        HttpHelper.saveToken(token)
+      }
+    }
+  }
+
   static async updateProfile(nickname: string, bio: string): Promise<HttpResponse> {
-    return HttpHelper.put('/profile', { 'nickname': nickname, 'bio': bio })
+    const result: HttpResponse = await HttpHelper.put('/profile', { 'nickname': nickname, 'bio': bio })
+    // 服务端可能在响应中轮换 token，必须及时保存，
+    // 否则编辑成功后客户端仍持旧 token，后续请求 401 导致自动登出
+    AuthManager.applyRotatedToken(result)
+    return result
   }
 
   static async changeUsername(username: string): Promise<HttpResponse> {
-    return HttpHelper.put('/username', { 'username': username })
+    const result: HttpResponse = await HttpHelper.put('/username', { 'username': username })
+    AuthManager.applyRotatedToken(result)
+    return result
   }
 
   static async qqBindPhone(phone: string, code: string, bindToken: string): Promise<HttpResponse> {
