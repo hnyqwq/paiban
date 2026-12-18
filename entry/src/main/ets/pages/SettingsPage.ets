@@ -24,6 +24,7 @@ export struct SettingsPage {
   scroller: Scroller = new Scroller();
   @StorageProp('isWideLayout') isWideLayout: boolean = false; // 大屏（≥lg 断点）双栏布局
   @State rules: ShiftRules = new ShiftRules();
+  @StorageLink('rulesChanged') @Watch('onExternalRulesChanged') rulesChanged: number = 0; // 云同步等外部更新规则时同步本页显示
   @State expandedGroup: string = ''; // 当前展开的规则组：''=收起 'target'=目标 'work'=工时底线 'rest'=休息保障
   // 预设排班
   @State presets: PresetShift[] = [];
@@ -42,6 +43,11 @@ export struct SettingsPage {
   aboutToAppear(): void {
     this.rules = this.service.getRules();
     this.presets = this.service.getPresets();
+  }
+
+  // 外部更新规则（云同步导入等）时同步本页显示；本页自己保存也走 saveRules 重读，不受影响
+  onExternalRulesChanged(): void {
+    this.rules = this.service.getRules();
   }
 
   // 打开/收起某个规则组
