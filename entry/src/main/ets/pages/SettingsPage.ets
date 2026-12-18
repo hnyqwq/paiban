@@ -384,14 +384,16 @@ export struct SettingsPage {
   }
 
   // 规则组标题行：组名 + 摘要 + 箭头，点击展开/收起该组编辑器
+  // 摘要在 Builder 内部实时计算：@Builder 按值传参不随状态变化刷新（嵌套调用时尤甚），
+  // 传参传入的摘要字符串会导致收起态摘要一直显示旧值，需重启才变
   @Builder
-  groupHeader(title: Resource | string, summary: string, group: string) {
+  groupHeader(title: Resource | string, group: string) {
     Row() {
       Text(title)
         .fontSize(15)
         .fontWeight(FontWeight.Medium)
       Blank()
-      Text(summary)
+      Text(this.groupSummary(group))
         .fontSize(12)
         .fontColor($r('sys.color.font_secondary'))
         .maxLines(1)
@@ -479,6 +481,17 @@ export struct SettingsPage {
     }
     .width('100%')
     .margin({ top: 12 })
+  }
+
+  // 按规则组 key 计算摘要：在 @Builder 内部调用以保持状态依赖，参数变化时摘要实时刷新
+  groupSummary(group: string): string {
+    if (group === 'target') {
+      return this.targetSummary();
+    }
+    if (group === 'work') {
+      return this.workSummary();
+    }
+    return this.restSummary();
   }
 
   // 目标组编辑器：目标工时
@@ -852,17 +865,17 @@ export struct SettingsPage {
   rulesSection() {
     this.sectionTitle($r('app.string.section_rules'))
     Column() {
-      this.groupHeader($r('app.string.rule_group_target'), this.targetSummary(), 'target')
+      this.groupHeader($r('app.string.rule_group_target'), 'target')
       if (this.expandedGroup === 'target') {
         this.editorTarget()
       }
       Divider().strokeWidth(0.5)
-      this.groupHeader($r('app.string.rule_group_work'), this.workSummary(), 'work')
+      this.groupHeader($r('app.string.rule_group_work'), 'work')
       if (this.expandedGroup === 'work') {
         this.editorWork()
       }
       Divider().strokeWidth(0.5)
-      this.groupHeader($r('app.string.rule_group_rest'), this.restSummary(), 'rest')
+      this.groupHeader($r('app.string.rule_group_rest'), 'rest')
       if (this.expandedGroup === 'rest') {
         this.editorRest()
       }
