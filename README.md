@@ -5,7 +5,7 @@
 ## 下载
 
 - **正式版**：[AppGallery 应用详情页](https://appgallery.huawei.com/app/detail?id=yylx.hnyqwq.paiban)
-- **邀请测试**：[AppGallery 测试页](https://appgallery.huawei.com/apptest/7hD22mHWhmq)
+- **邀请测试**：[AppTest 测试页](https://appgallery.huawei.com/apptest/7hD22mHWhmq)
 
 ## 功能
 
