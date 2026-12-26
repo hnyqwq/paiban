@@ -379,6 +379,7 @@
     { "name": "acc_syncing", "value": "Syncing..." },
     { "name": "acc_upload_ok", "value": "Schedule data uploaded" },
     { "name": "acc_upload_failed", "value": "Upload failed, please retry" },
+    { "name": "acc_upload_empty", "value": "No local data to upload" },
     { "name": "acc_download_ok", "value": "Cloud data downloaded" },
     { "name": "acc_download_failed", "value": "Download failed, please retry" },
     { "name": "acc_cloud_empty", "value": "No cloud data yet" },

@@ -43,25 +43,38 @@ export class CloudSync {
     }
   }
 
-  // 上传全部排班数据：0 成功；1 排班计划失败；2 排班规则失败；3 预设排班失败
+  // 上传全部排班数据：逐项判空，本地为空的项不上传（保留云端数据，避免空数据覆盖）
+  // 返回：0 成功；1 排班计划失败；2 排班规则失败；3 预设排班失败；4 本地暂无数据
   static async uploadAll(service: ScheduleService): Promise<number> {
-    const daysJson: string = JSON.stringify(service.getDays());
-    const rulesJson: string = JSON.stringify(service.getRules());
-    const presetsJson: string = JSON.stringify(service.getPresets());
-    const r1: HttpResponse = await HttpHelper.put(`/app-data/schedule_days`,
-      { 'appId': CLOUD_APP_ID, 'value': daysJson } as Record<string, Object>);
-    if (r1.code !== 200) {
-      return 1;
+    const hasDays: boolean = service.hasDays();
+    const hasRules: boolean = service.hasCustomRules();
+    const hasPresets: boolean = service.hasStoredPresets();
+    if (!hasDays && !hasRules && !hasPresets) {
+      return 4;
     }
-    const r2: HttpResponse = await HttpHelper.put(`/app-data/shift_rules`,
-      { 'appId': CLOUD_APP_ID, 'value': rulesJson } as Record<string, Object>);
-    if (r2.code !== 200) {
-      return 2;
+    if (hasDays) {
+      const daysJson: string = JSON.stringify(service.getDays());
+      const r1: HttpResponse = await HttpHelper.put(`/app-data/schedule_days`,
+        { 'appId': CLOUD_APP_ID, 'value': daysJson } as Record<string, Object>);
+      if (r1.code !== 200) {
+        return 1;
+      }
     }
-    const r3: HttpResponse = await HttpHelper.put(`/app-data/preset_shifts`,
-      { 'appId': CLOUD_APP_ID, 'value': presetsJson } as Record<string, Object>);
-    if (r3.code !== 200) {
-      return 3;
+    if (hasRules) {
+      const rulesJson: string = JSON.stringify(service.getRules());
+      const r2: HttpResponse = await HttpHelper.put(`/app-data/shift_rules`,
+        { 'appId': CLOUD_APP_ID, 'value': rulesJson } as Record<string, Object>);
+      if (r2.code !== 200) {
+        return 2;
+      }
+    }
+    if (hasPresets) {
+      const presetsJson: string = JSON.stringify(service.getPresets());
+      const r3: HttpResponse = await HttpHelper.put(`/app-data/preset_shifts`,
+        { 'appId': CLOUD_APP_ID, 'value': presetsJson } as Record<string, Object>);
+      if (r3.code !== 200) {
+        return 3;
+      }
     }
     CloudSync.saveLastSyncTime();
     return 0;

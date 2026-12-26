@@ -1051,7 +1051,13 @@ export struct AccountSection {
       if (code === 0) {
         this.lastSyncText = CloudSync.getLastSyncTimeText();
       }
-      promptAction.showToast({ message: code === 0 ? $r('app.string.acc_upload_ok') : $r('app.string.acc_upload_failed') });
+      if (code === 0) {
+        promptAction.showToast({ message: $r('app.string.acc_upload_ok') });
+      } else if (code === 4) {
+        promptAction.showToast({ message: $r('app.string.acc_upload_empty') });
+      } else {
+        promptAction.showToast({ message: $r('app.string.acc_upload_failed') });
+      }
     } catch (e) {
       promptAction.showToast({ message: $r('app.string.acc_upload_failed') });
     } finally {

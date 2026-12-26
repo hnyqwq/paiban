@@ -263,6 +263,25 @@ export class ScheduleService {
     return this.parseRules(json);
   }
 
+  // 云端同步：本地是否已有排班计划数据
+  hasDays(): boolean {
+    return this.getDays().length > 0;
+  }
+
+  // 云端同步：排班规则是否被用户改过（与默认值一致视为未配置，避免空规则覆盖云端）
+  hasCustomRules(): boolean {
+    return JSON.stringify(this.getRules()) !== JSON.stringify(new ShiftRules());
+  }
+
+  // 云端同步：本地是否存有用户预设（getPresets() 会兜底返回内置默认预设，不能用来判空）
+  hasStoredPresets(): boolean {
+    if (this.prefs === null) {
+      return false;
+    }
+    const json = this.prefs.getSync(KEY_PRESETS, '') as string;
+    return json !== '' && json.trim() !== '[]';
+  }
+
   // 代理提醒自定义设置
   getAlarmSettings(): AlarmSettings {
     const settings = new AlarmSettings();
