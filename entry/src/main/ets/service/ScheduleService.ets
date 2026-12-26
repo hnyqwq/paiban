@@ -279,7 +279,11 @@ export class ScheduleService {
       return false;
     }
     const json = this.prefs.getSync(KEY_PRESETS, '') as string;
-    return json !== '' && json.trim() !== '[]';
+    if (json === '') {
+      return false;
+    }
+    // 与 getPresets 实际行为对齐：非空但解析后为空的损坏数据也会被兜底成内置默认预设，视为无预设以免覆盖云端
+    return this.parsePresets(json).length > 0;
   }
 
   // 代理提醒自定义设置
