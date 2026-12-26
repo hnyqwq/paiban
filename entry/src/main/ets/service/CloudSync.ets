@@ -47,7 +47,7 @@ export class CloudSync {
   // 返回：0 成功；1 排班计划失败；2 排班规则失败；3 预设排班失败；4 本地暂无数据
   static async uploadAll(service: ScheduleService): Promise<number> {
     const hasDays: boolean = service.hasDays();
-    const hasRules: boolean = service.hasCustomRules();
+    const hasRules: boolean = service.hasConfiguredRules();
     const hasPresets: boolean = service.hasStoredPresets();
     if (!hasDays && !hasRules && !hasPresets) {
       return 4;

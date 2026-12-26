@@ -12,6 +12,7 @@ const KEY_RULES = 'shift_rules_v1';
 const KEY_APPEARANCE = 'appearance_mode_v1'; // 0 跟随系统 1 浅色 2 深色
 const KEY_WEEK_START = 'calendar_week_start_v1'; // 0 周日开始 1 周一开始
 const KEY_PRESETS = 'preset_shifts_v1'; // 预设排班（名称/颜色/起止/休息）
+const KEY_RULES_TOUCHED = 'rules_configured_v1'; // 排班规则是否被用户配置过（保存/导入即算；云端上传判空用）
 const KEY_ALARM_SETTINGS = 'alarm_settings_v1'; // 代理提醒自定义设置
 const KEY_ALARM_REGISTRY = 'alarm_registry_v1'; // 已添加的代理提醒登记（设置变化时重建）
 const FULL_REST_DAY_MINUTES = 8 * 60;        // 休息日按整天 8h 估算休息时长
@@ -268,9 +269,25 @@ export class ScheduleService {
     return this.getDays().length > 0;
   }
 
-  // 云端同步：排班规则是否被用户改过（与默认值一致视为未配置，避免空规则覆盖云端）
-  hasCustomRules(): boolean {
-    return JSON.stringify(this.getRules()) !== JSON.stringify(new ShiftRules());
+  // 云端同步：排班规则是否被用户配置过（保存/导入即算，值改回默认也算，确保重置意图可上传）
+  // 老版本无标记的存量数据惰性兼容：值≠默认视为已配置并补标；等于默认视为未配置，避免默认值覆盖云端
+  hasConfiguredRules(): boolean {
+    if (this.prefs === null) {
+      return false;
+    }
+    if (this.prefs.getSync(KEY_RULES_TOUCHED, false) as boolean) {
+      return true;
+    }
+    const json = this.prefs.getSync(KEY_RULES, '') as string;
+    if (json === '') {
+      return false;
+    }
+    if (JSON.stringify(this.parseRules(json)) !== JSON.stringify(new ShiftRules())) {
+      this.prefs.putSync(KEY_RULES_TOUCHED, true);
+      this.prefs.flush();
+      return true;
+    }
+    return false;
   }
 
   // 云端同步：本地是否存有用户预设（getPresets() 会兜底返回内置默认预设，不能用来判空）
@@ -361,6 +378,7 @@ export class ScheduleService {
       return;
     }
     this.prefs.putSync(KEY_RULES, JSON.stringify(rules));
+    this.prefs.putSync(KEY_RULES_TOUCHED, true);
     this.prefs.flush();
     // 通知各页面重读规则
     AppStorage.setOrCreate('rulesChanged', Date.now());
@@ -1120,8 +1138,8 @@ export class ScheduleService {
       const presets = this.getPresets();
       presets.push(preset);
       this.prefs.putSync(KEY_PRESETS, JSON.stringify(presets));
-      // 重写规则存储，去掉已废弃的 shiftTemplate 字段
-      this.saveRules(this.getRules());
+      // 重写规则存储，去掉已废弃的 shiftTemplate 字段（直接写存储，不算用户配置过）
+      this.prefs.putSync(KEY_RULES, JSON.stringify(this.getRules()));
     }
     this.prefs.putSync('template_migrated_v1', true);
     this.prefs.flush();
