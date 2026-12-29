@@ -998,7 +998,8 @@ export struct AccountSection {
         promptAction.showToast({ message: $r('app.string.save_success') });
         this.userBio = this.editBio;
         this.userProfile.bio = this.editBio;
-        this.saveLoginState(true, this.userProfile.nickname, this.loginToken, this.userAvatarUri, this.userEmail, this.userPhone, this.loginMethod);
+        // 昵称未设置时回退显示用户名，避免把顶部昵称栏清空
+        this.saveLoginState(true, this.userProfile.getDisplayName(), this.loginToken, this.userAvatarUri, this.userEmail, this.userPhone, this.loginMethod);
         this.closeEditSheet();
       } else {
         this.editMessage = result.message.length > 0 ? result.message : getContext(this).resourceManager.getStringSync($r('app.string.save_failed').id);
